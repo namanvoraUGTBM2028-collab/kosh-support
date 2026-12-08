@@ -222,13 +222,14 @@ async function ask(text){
   busy = true; send.disabled = true; input.value='';
   startChat(); addUser(text); addTyping();
   try{
-    const res = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history})});
+    // Never leave the chat locked: give up after 45 s and offer a human instead.
+    const res = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history}),signal:AbortSignal.timeout(45000)});
     const data = await res.json();
     addBot(data);
     history.push({role:'user',text},{role:'model',text:data.reply});
     history = history.slice(-12);
   }catch(e){
-    addBot({action:'handoff',reply:"I couldn't connect just now. Please check your internet and try again, or reach the Kosh team directly.",sources:[],handoff_reason:'Connection error'});
+    addBot({action:'handoff',reply:"That took longer than it should, so I've stopped waiting. Please try asking again, or I can connect you with the Kosh team.",sources:[],handoff_reason:'Connection error'});
   }finally{
     busy=false; send.disabled = !input.value.trim(); input.focus();
   }
