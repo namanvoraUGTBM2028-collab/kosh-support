@@ -1,0 +1,7 @@
+{
+  "name": "kosh-support",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kosh Support — RAG customer assistant (New Age Technologies end-term project, Group 7)"
+}
